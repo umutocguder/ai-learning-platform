@@ -1,7 +1,7 @@
 <!-- Created by 11Hopem -->
 # 🧠 11AI Academy — Interactive AI Engineering & Prompt Lab
 
-[![Live Demo](https://img.shields.io/badge/live%20demo-11ai--academy.vercel.app-black?logo=vercel)](https://11ai-academy.vercel.app)
+[![Live Demo](https://img.shields.io/badge/live%20demo-11ai--academy.vercel.app-black?logo=vercel)](https://akademi.11hopem.com)
 [![Tech Stack](https://img.shields.io/badge/stack-TypeScript%20%7C%20Tailwind%20%7C%20Canvas-blue.svg)](#tech-stack)
 [![Interactive Modules](https://img.shields.io/badge/curriculum-Foundations%20to%20Agents-emerald.svg)](#curriculum-tracks)
 [![License](https://img.shields.io/badge/license-Proprietary-blue.svg)](https://11hopem.com)
@@ -14,7 +14,7 @@ A web-native interactive educational platform and sandbox designed to master mod
 ## 🌐 Live Application
 
 Explore the live interactive curriculum and prompt laboratory:  
-👉 **[https://11ai-academy.vercel.app](https://11ai-academy.vercel.app)**
+👉 **[https://akademi.11hopem.com](https://akademi.11hopem.com)**
 
 ---
 
