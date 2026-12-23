@@ -9,36 +9,29 @@
 - **Backup**: Rule 17 automated cryptographic SHA-256 state ledger (`scripts/backupService.js`).
 
 ---
-
-## 2. Strict Confidentiality & Isolation (Rule 1)
-- This project is strictly personal (`~/mycodespaces/ai-learning-platform`).
-- NEVER apply or push any company code or data from `/Users/umut/intetra/*` into this repository.
-
----
-
-## 3. Strict 100% English Code Standard (Rule 3)
+## 2. Strict 100% English Code Standard
 - All source code, variable names, functions, classes, comments, tests, commits, and logs must be written in **100% ENGLISH**.
 - Turkish is reserved exclusively for communication with Umut in chat.
 
 ---
 
-## 4. Brand Standards (Rule 9 & 13)
-- Author is strictly **11Hopem** (`11Hopem <umutocgdr@gmail.com>`).
+## 3. Brand Standards
+- Author is strictly **11Hopem** (`11Hopem`).
 - Brand references redirect to **`https://11hopem.com`**.
 - Never include "Software Ltd. Şti." in any file or label.
 - Dedicated vector SVG logo at `assets/images/logo.svg` is 1:1 synchronized with `public/logo.svg`, `public/favicon.svg`, and `public/favicon.ico`.
 
 ---
 
-## 5. Development & Testing Commands
+## 4. Development & Testing Commands
 ```bash
-# Run automated test suite (Rule 8)
+# Run automated test suite 
 npm test
 
-# Run static analysis and lint checks (Rule 20)
+# Run static analysis and lint checks 
 npm run lint
 
-# Take an autonomous cryptographic state backup (Rule 17)
+# Take an autonomous cryptographic state backup 
 npm run backup
 
 # Build static output for deployment
@@ -50,7 +43,11 @@ npm start
 
 ---
 
-## 6. Branching & Git Conventions
-- **`master`**: Production-ready code deployed to Vercel.
+## 5. Branching & Git Conventions
+- **`master`**: Production-ready code deployed to production.
 - **`dev`**: Active feature development and integration.
 - Standard Conventional Commits: `feat: ...`, `fix: ...`, `chore: ...`.
+
+## Shared rules
+Language, tests, signature, branches, commits, publishing and security follow the shared rules: read `/Users/umut/AGENTS.md` first.
+Work on `dev`; `master` is only for shipped versions: `/Users/umut/ai-context/kurallar/git-ve-yayin.md`.
