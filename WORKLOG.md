@@ -1,7 +1,7 @@
 <!-- Created by 11Hopem -->
 # ai-learning-platform — Worklog & AI Context Handoff
 
-### [2026-10-20 09:40] Project Launch: 11AI Academy — Interactive AI Learning Platform
+### [2026-10-20 09:40] Project Launch: 11Prompts — Interactive AI Learning Platform
 - **Task & Objective**: Build a premier, lightweight, high-performance web-based AI learning hub and prompt engineering laboratory per user instructions ("ai öğrenme platformu yapsana bir tane proje olarak buraya aç web projesi olacak düm düz").
 - **Technical Decisions & Architecture**:
   1. **Lightweight Pure Web Architecture**: High-speed vanilla ES modules with zero heavy dependencies or hydration delays; fast loading and instant interactivity.

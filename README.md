@@ -1,5 +1,5 @@
 <!-- Created by 11Hopem -->
-# 🧠 11AI Academy — Interactive AI Engineering & Prompt Lab
+# 🧠 11Prompts — Interactive AI Engineering & Prompt Lab
 
 A web-native interactive educational platform and sandbox designed to master modern **Generative AI, Large Language Models (LLMs), Prompt Engineering, and Autonomous Agentic Systems**.
 

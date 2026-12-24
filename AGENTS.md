@@ -2,7 +2,7 @@
 # ai-learning-platform — Agent & Engineering Guidelines
 
 ## 1. Project Overview & Architecture
-`ai-learning-platform` (11AI Academy) is a next-generation interactive AI learning hub and prompt engineering laboratory developed by 11Hopem.
+`ai-learning-platform` (11Prompts) is a next-generation interactive AI learning hub and prompt engineering laboratory developed by 11Hopem.
 - **Frontend**: Vanilla ES modules, high-velocity responsive cyber-obsidian design, zero heavy frontend framework bloat.
 - **Engines**: Modular JavaScript (`src/lib/academyEngine.js`) covering LLM foundations, prompt evaluation, automated grading, certificate generation, and persistent progress.
 - **Telemetry**: Rule 18 Cloud Firestore telemetry (`src/telemetry/firebaseLogger.js`) streaming to `hopem-software-cloud`Europe `eur3` non-blocking.
