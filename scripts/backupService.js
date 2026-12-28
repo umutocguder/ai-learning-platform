@@ -56,7 +56,7 @@ try {
 
   const backupData = {
     projectId: 'ai-learning-platform',
-    author: '11Hopem <info@example.com>',
+    author: '11Hopem',
     timestamp,
     overallHash,
     fileCount: files.length,

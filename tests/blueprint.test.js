@@ -34,7 +34,7 @@ describe('AI Learning Platform — Blueprint & Brand Standards (Rule 4, 9, 13)',
 
   test('should verify package author is 11Hopem', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf-8'));
-    assert.strictEqual(pkg.author, '11Hopem <info@example.com>');
+    assert.strictEqual(pkg.author, '11Hopem');
   });
 
   test('should verify 1:1 brand logo and favicon equality (Rule 13)', () => {
