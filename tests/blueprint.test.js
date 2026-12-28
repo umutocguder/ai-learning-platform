@@ -41,10 +41,8 @@ describe('AI Learning Platform — Blueprint & Brand Standards (Rule 4, 9, 13)',
     const assetLogo = fs.readFileSync(path.join(rootDir, 'assets/images/logo.svg'), 'utf-8');
     const publicLogo = fs.readFileSync(path.join(rootDir, 'public/logo.svg'), 'utf-8');
     const publicFavicon = fs.readFileSync(path.join(rootDir, 'public/favicon.svg'), 'utf-8');
-    const publicIco = fs.readFileSync(path.join(rootDir, 'public/favicon.ico'), 'utf-8');
 
     assert.strictEqual(assetLogo, publicLogo, 'assets/images/logo.svg must match public/logo.svg');
     assert.strictEqual(assetLogo, publicFavicon, 'assets/images/logo.svg must match public/favicon.svg');
-    assert.strictEqual(assetLogo, publicIco, 'assets/images/logo.svg must match public/favicon.ico');
   });
 });

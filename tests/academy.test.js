@@ -68,7 +68,7 @@ Format your output as a Markdown table with column headers: Service, RTO, RPO, a
     assert.strictEqual(passOutcome.passed, true);
     assert.notStrictEqual(passOutcome.certificate, null);
     assert.strictEqual(passOutcome.certificate.recipientName, 'Umut Öçgüder');
-    assert.strictEqual(passOutcome.certificate.issuer, '11Hopem AI Academy');
+    assert.strictEqual(passOutcome.certificate.issuer, '11Prompts');
 
     // Failing attempt
     const failAnswers = { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3, 7: 3, 8: 3, 9: 3, 10: 3 };

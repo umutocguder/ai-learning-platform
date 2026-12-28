@@ -554,7 +554,7 @@ export function gradeQuiz(answers, userName = 'Student') {
         courseTitle: 'Certified AI Engineering & Prompt Mastery',
         issuedAt: new Date().toISOString(),
         scorePercentage: percentage,
-        issuer: '11Hopem AI Academy',
+        issuer: '11Prompts',
         verificationUrl: 'https://11hopem.com'
       }
     : null;

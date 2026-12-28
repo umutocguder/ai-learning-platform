@@ -80,7 +80,7 @@ function renderTracks() {
             ${modulesHtml}
           </ul>
         </div>
-        <div style="font-size: 0.8rem; color: #94a3b8; display: flex; justify-content: space-between;">
+        <div style="font-size: 0.8rem; color: #ada7c8; display: flex; justify-content: space-between;">
           <span>Difficulty: <strong>${track.difficulty}</strong></span>
           <span>${track.modules.length} Lessons</span>
         </div>
@@ -114,18 +114,18 @@ function openLessonModal(trackId, modId) {
   body.innerHTML = `
     <span class="track-pill" style="margin-bottom: 0.75rem; display: inline-block;">${track.title}</span>
     <h2 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 0.75rem;">${mod.title}</h2>
-    <p style="color: #94a3b8; font-size: 0.95rem; margin-bottom: 1.5rem;">${mod.summary}</p>
+    <p style="color: #ada7c8; font-size: 0.95rem; margin-bottom: 1.5rem;">${mod.summary}</p>
 
-    <h4 style="font-size: 1rem; color: #06b6d4; margin-bottom: 0.75rem; text-transform: uppercase;">Key Takeaways:</h4>
-    <ul style="padding-left: 1.25rem; margin-bottom: 1.5rem; color: #e2e8f0; font-size: 0.92rem; line-height: 1.7;">
+    <h4 style="font-size: 1rem; color: #b8b2d0; margin-bottom: 0.75rem; text-transform: uppercase;">Key Takeaways:</h4>
+    <ul style="padding-left: 1.25rem; margin-bottom: 1.5rem; color: #e8e6f1; font-size: 0.92rem; line-height: 1.7;">
       ${mod.keyTakeaways.map((point) => `<li>${point}</li>`).join('')}
     </ul>
 
-    <h4 style="font-size: 1rem; color: #c084fc; margin-bottom: 0.5rem; text-transform: uppercase;">Technical Reference / Code:</h4>
+    <h4 style="font-size: 1rem; color: #b8b3d0; margin-bottom: 0.5rem; text-transform: uppercase;">Technical Reference / Code:</h4>
     <pre><code>${mod.codeSnippet}</code></pre>
 
     <div style="margin-top: 2rem; display: flex; justify-content: space-between; align-items: center;">
-      <span style="font-size: 0.85rem; color: #94a3b8;">Earn <strong>+100 XP</strong> upon completion</span>
+      <span style="font-size: 0.85rem; color: #ada7c8;">Earn <strong>+100 XP</strong> upon completion</span>
       <button id="btnCompleteModule" class="btn-primary" ${isCompleted ? 'disabled style="opacity: 0.6;"' : ''}>
         ${isCompleted ? 'Completed ✅' : 'Mark as Completed (+100 XP)'}
       </button>
@@ -372,19 +372,19 @@ function renderCertificate(cert) {
       <div class="cert-header">
         <img src="/logo.svg" alt="11Hopem" style="width: 54px; height: 54px; margin-bottom: 0.75rem;">
         <h3>Certificate of Achievement</h3>
-        <p style="color: #94a3b8; font-size: 0.95rem;">11Hopem AI Academy • Professional Credential</p>
+        <p style="color: #ada7c8; font-size: 0.95rem;">11Prompts • Professional Credential</p>
       </div>
 
-      <p style="margin-top: 1.5rem; color: #cbd5e1; font-size: 1rem;">This certifies that</p>
+      <p style="margin-top: 1.5rem; color: #d4d1e4; font-size: 1rem;">This certifies that</p>
       <div class="cert-recipient">${cert.recipientName}</div>
-      <p style="color: #cbd5e1; max-width: 540px; margin: 0 auto; font-size: 1.05rem;">
+      <p style="color: #d4d1e4; max-width: 540px; margin: 0 auto; font-size: 1.05rem;">
         has successfully completed the comprehensive curriculum and demonstrated mastery in <strong>${cert.courseTitle}</strong> with a passing score of <strong>${cert.scorePercentage}%</strong>.
       </p>
 
       <div class="cert-meta">
         <div>Certificate ID: <strong>${cert.id}</strong></div>
         <div>Date of Issue: <strong>${new Date(cert.issuedAt).toLocaleDateString()}</strong></div>
-        <div style="margin-top: 0.5rem;">Verified by: <a href="https://11hopem.com" target="_blank" style="color: #06b6d4; font-weight: 700;">11Hopem</a></div>
+        <div style="margin-top: 0.5rem;">Verified by: <a href="https://11hopem.com" target="_blank" style="color: #b8b2d0; font-weight: 700;">11Hopem</a></div>
       </div>
 
       <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 1rem;">

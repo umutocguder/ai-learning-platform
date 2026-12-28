@@ -1,6 +1,10 @@
 <!-- Created by 11Hopem -->
 # ai-learning-platform — Worklog & AI Context Handoff
 
+### [2026-12-28] 11Prompts: 11Hopem kurumsal kimliği
+- Umut'un isteği: her ürün 11 ile başlar, logosu ve sitesi 11Hopem çizgisindedir. Görünen ad 11Prompts oldu; logo, favicon ve paylaşım görseli onaylı ikon ailesinden gelir.
+- Renkler gece moru ve gümüş, yazı tipi Archivo ve siteden sunulur. Adres, tarayıcıdaki kayıt anahtarları ve paket adları değişmedi.
+
 ### [2026-10-20 09:40] Project Launch: 11Prompts — Interactive AI Learning Platform
 - **Task & Objective**: Build a premier, lightweight, high-performance web-based AI learning hub and prompt engineering laboratory per user instructions ("ai öğrenme platformu yapsana bir tane proje olarak buraya aç web projesi olacak düm düz").
 - **Technical Decisions & Architecture**:
