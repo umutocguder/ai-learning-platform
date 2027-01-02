@@ -1,67 +1,35 @@
 <!-- Created by 11Hopem -->
-# 🧠 11Prompts — Interactive AI Engineering & Prompt Lab
+# 11Prompts
 
-A web-native interactive educational platform and sandbox designed to master modern **Generative AI, Large Language Models (LLMs), Prompt Engineering, and Autonomous Agentic Systems**.
+Type a prompt and see which parts are there: task, context, material, limits, format, example. Fourteen short lessons, six templates and a ten-question quiz explain why each one matters.
 
----
+- **Live:** https://11prompts.11hopem.com (the old address akademi.11hopem.com still opens)
+- **Stack:** HTML and plain JavaScript. No build step; the `public` folder is published as it is.
 
-## 🌐 Live Application
+## Files
 
-Explore the live interactive curriculum and prompt laboratory:  
-👉 **[https://akademi.11hopem.com](https://akademi.11hopem.com)**
+- `public/index.html`: the page with all lessons and templates. They are readable without JavaScript.
+- `public/checker.js`: the word rules behind the checker, for English and Turkish.
+- `public/quiz.js`: questions, answers and reasons. Each question names the lesson that explains it.
+- `public/app.js`: checker, progress, quiz and the result picture.
+- `public/brand.css`, `public/brand.js`, `tests/brand.test.js`: the shared 11Hopem look. Do not edit them here; the source is `11hopem-software/design/brand`, copied by `scripts/copyBrand.js`.
 
----
-
-## 🌟 Key Features & Interactive Laboratories
-
-- **Interactive Tokenizer & Context Visualizer**: Real-time breakdown of input text into BPE token chunks, visual attention heatmaps, and context length indicators.
-- **Sampling Laboratory**: Live playground to test the effects of `temperature`, `top_p`, `top_k`, and `repetition_penalty` on text generation diversity and determinism.
-- **Prompt Engineering Sandbox**: Structured templates for Few-Shot prompting, Chain-of-Thought (CoT), System-User separation, and JSON schema constraints.
-- **Model Context Protocol (MCP) Simulator**: Visual flow demonstration of how LLMs connect to external tools, databases, and local filesystem resources via standardized MCP client-server schemas.
-- **Knowledge Assessment & Quizzes**: In-browser quizzes with immediate explanations and progress badges for each completed track.
-
----
-
-## 📚 Curriculum Tracks
-
-1. **Foundations of Modern AI**: Attention mechanisms, transformer architectures, tokenization, context windows, and scaling laws.
-2. **Advanced Prompt Engineering**: Prompt decomposition, role prompting, self-consistency, ReAct framing, and hallucination reduction.
-3. **Retrieval-Augmented Generation (RAG)**: Chunking strategies, vector embeddings, similarity search, reranking, and semantic caching.
-4. **Autonomous AI Agents**: Tool calling, decision loops, execution sandboxes, multi-agent coordination, and memory persistence.
-5. **Diffusion & Multimodal AI**: Latent diffusion models, image conditioning, LoRA fine-tuning, and audio-video generation paradigms.
-
----
-
-## 🚀 Running Locally
-
-### Prerequisites
-
-- [Node.js 18+](https://nodejs.org/)
-
-### Quickstart
+## Run
 
 ```bash
-# Clone the repository
-git clone https://github.com/umutocguder/ai-learning-platform.git
-cd ai-learning-platform
-
-# Install dependencies
-npm install
-
-# Run automated test suite
 npm test
-
-# Launch local development server
-npm start
+npm run lint
+npm start        # http://localhost:3000
 ```
 
-Navigate to [http://localhost:3000](http://localhost:3000) to start learning.
+## Notes
+
+- No account, no server, no tracking. Prompts are never stored; the browser keeps only the lessons marked as read and the best quiz result.
+- The checker sees whether a part is there, not whether it is good. No AI reads the text, and the page says so.
+- Lessons leave out model names, window sizes and prices, because those go out of date within months.
+- The result picture is a personal record. Do not call it a certificate.
 
 ---
-
-## 🛡️ License & Attribution
-
 <a href="https://11hopem.com"><picture><source media="(prefers-color-scheme: dark)" srcset="public/assets/11hopem-on-dark.svg"><img src="public/assets/11hopem-on-light.svg" alt="Created by 11Hopem" width="194"></picture></a>
 
-Copyright © 2026 11Hopem. All rights reserved.  
-Official website: [https://11hopem.com](https://11hopem.com)
+Copyright (c) 2026 11Hopem. All rights reserved.

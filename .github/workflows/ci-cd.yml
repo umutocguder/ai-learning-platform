@@ -11,7 +11,7 @@ on:
     branches: [ master ]
 
 jobs:
-  build-and-test:
+  test:
     runs-on: ubuntu-latest
 
     steps:
@@ -23,14 +23,10 @@ jobs:
         with:
           node-version: 20
 
-      - name: Verify Dependencies & Build
-        run: |
-          node scripts/build.js
-
-      - name: Run Rule 20 Linting & Static Analysis
+      - name: Lint
         run: |
           npm run lint
 
-      - name: Execute Automated Test Suite (Rule 8)
+      - name: Test
         run: |
           npm test

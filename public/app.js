@@ -1,422 +1,169 @@
 /**
  * Created by 11Hopem
- * Copyright (c) 2026 11Hopem. All rights reserved.
- * Licensed under 11Hopem Proprietary License.
  */
+import { esc, say } from './brand.js';
+import { PARTS, check } from './checker.js';
+import { QUESTIONS } from './quiz.js';
 
-import {
-  CURRICULUM_TRACKS,
-  READY_PROMPT_CHEATSHEETS,
-  QUIZ_QUESTIONS,
-  evaluatePrompt,
-  gradeQuiz,
-  loadProgress,
-  saveProgress,
-  calculateLevel
-} from './src/lib/academyEngine.js';
+const find = (id) => document.getElementById(id);
+const copy = async (text, done) => {
+  try { await navigator.clipboard.writeText(text); say(done); } catch { say('Your browser did not allow copying. Select the text and copy it by hand.'); }
+};
 
-import { logEvent } from './src/telemetry/firebaseLogger.js';
-
-// Application State
-let appState = loadProgress();
-
-// Toast helper
-function showToast(message) {
-  const hub = document.getElementById('toastHub');
-  if (!hub) return;
-  const toast = document.createElement('div');
-  toast.className = 'toast';
-  toast.textContent = message;
-  hub.appendChild(toast);
-  setTimeout(() => {
-    toast.remove();
-  }, 3500);
-}
-
-// Update HUD Header Progress
-function updateHud() {
-  const hudXp = document.getElementById('hudXp');
-  const hudLevel = document.getElementById('hudLevel');
-  if (hudXp) hudXp.textContent = `${appState.xp} XP`;
-  if (hudLevel) {
-    const meta = calculateLevel(appState.xp);
-    hudLevel.textContent = meta.title;
-    appState.level = meta.level;
-    appState.title = meta.title;
+// Checker
+const prompt = find('prompt');
+const shown = (match) => (/\p{L}/u.test(match) ? `“${match.length > 32 ? `${match.slice(0, 31).trim()}…` : match}”` : 'A marked block of text');
+function drawParts() {
+  const parts = check(prompt.value);
+  for (const { id, match } of parts) {
+    const row = find(`part-${id}`);
+    row.classList.toggle('found', match !== null);
+    row.querySelector('span').textContent = match === null ? PARTS.find((part) => part.id === id).why : shown(match);
+    row.querySelector('button').hidden = match !== null;
   }
+  const text = `${parts.filter(({ match }) => match !== null).length} of ${parts.length} parts are there`;
+  if (find('found').textContent !== text) find('found').textContent = text;
 }
-
-// Render Curriculum Tracks
-function renderTracks() {
-  const container = document.getElementById('tracksGrid');
-  if (!container) return;
-
-  container.innerHTML = CURRICULUM_TRACKS.map((track) => {
-    const modulesHtml = track.modules
-      .map((mod) => {
-        const isDone = appState.completedModules.includes(mod.id);
-        return `
-          <li class="module-item ${isDone ? 'completed' : ''}" data-mod-id="${mod.id}" data-track-id="${track.id}">
-            <div class="mod-title">
-              <span>${isDone ? '✅' : '📖'}</span>
-              <strong>${mod.title}</strong>
-            </div>
-            <span class="mod-time">${mod.readTimeMinutes} min</span>
-          </li>
-        `;
-      })
-      .join('');
-
-    return `
-      <div class="track-card">
-        <div>
-          <div class="track-top">
-            <span class="track-pill">${track.badge}</span>
-            <span class="track-xp">+${track.xpReward} XP</span>
-          </div>
-          <h3>${track.title}</h3>
-          <p class="track-desc">${track.shortDescription}</p>
-          <ul class="module-list">
-            ${modulesHtml}
-          </ul>
-        </div>
-        <div style="font-size: 0.8rem; color: #ada7c8; display: flex; justify-content: space-between;">
-          <span>Difficulty: <strong>${track.difficulty}</strong></span>
-          <span>${track.modules.length} Lessons</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  // Attach click events for modules
-  container.querySelectorAll('.module-item').forEach((item) => {
-    item.addEventListener('click', () => {
-      const trackId = item.getAttribute('data-track-id');
-      const modId = item.getAttribute('data-mod-id');
-      openLessonModal(trackId, modId);
-    });
-  });
+function add(id) {
+  const { line } = PARTS.find((part) => part.id === id);
+  const before = prompt.value.trim();
+  prompt.value = id === 'task' ? `${line}${before ? `\n${before}` : ''}` : `${before}${before ? '\n' : ''}${line}`;
+  const start = prompt.value.indexOf(line) + line.indexOf('[');
+  prompt.focus();
+  prompt.setSelectionRange(start, start + line.indexOf(']') - line.indexOf('[') + 1);
+  drawParts();
 }
+prompt.addEventListener('input', drawParts);
+find('parts').addEventListener('click', ({ target }) => { if (target.dataset.add) add(target.dataset.add); });
+find('copy').addEventListener('click', () => (prompt.value.trim() ? copy(prompt.value.trim(), 'Prompt copied.') : say('There is no prompt to copy yet.')));
+find('empty').addEventListener('click', () => { prompt.value = ''; drawParts(); prompt.focus(); });
 
-// Open Lesson Modal
-function openLessonModal(trackId, modId) {
-  const track = CURRICULUM_TRACKS.find((t) => t.id === trackId);
-  if (!track) return;
-  const mod = track.modules.find((m) => m.id === modId);
-  if (!mod) return;
-
-  const modal = document.getElementById('lessonModal');
-  const body = document.getElementById('modalBody');
-  if (!modal || !body) return;
-
-  const isCompleted = appState.completedModules.includes(mod.id);
-
-  body.innerHTML = `
-    <span class="track-pill" style="margin-bottom: 0.75rem; display: inline-block;">${track.title}</span>
-    <h2 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 0.75rem;">${mod.title}</h2>
-    <p style="color: #ada7c8; font-size: 0.95rem; margin-bottom: 1.5rem;">${mod.summary}</p>
-
-    <h4 style="font-size: 1rem; color: #b8b2d0; margin-bottom: 0.75rem; text-transform: uppercase;">Key Takeaways:</h4>
-    <ul style="padding-left: 1.25rem; margin-bottom: 1.5rem; color: #e8e6f1; font-size: 0.92rem; line-height: 1.7;">
-      ${mod.keyTakeaways.map((point) => `<li>${point}</li>`).join('')}
-    </ul>
-
-    <h4 style="font-size: 1rem; color: #b8b3d0; margin-bottom: 0.5rem; text-transform: uppercase;">Technical Reference / Code:</h4>
-    <pre><code>${mod.codeSnippet}</code></pre>
-
-    <div style="margin-top: 2rem; display: flex; justify-content: space-between; align-items: center;">
-      <span style="font-size: 0.85rem; color: #ada7c8;">Earn <strong>+100 XP</strong> upon completion</span>
-      <button id="btnCompleteModule" class="btn-primary" ${isCompleted ? 'disabled style="opacity: 0.6;"' : ''}>
-        ${isCompleted ? 'Completed ✅' : 'Mark as Completed (+100 XP)'}
-      </button>
-    </div>
-  `;
-
-  modal.classList.add('active');
-
-  const btnComplete = document.getElementById('btnCompleteModule');
-  if (btnComplete && !isCompleted) {
-    btnComplete.addEventListener('click', () => {
-      appState.completedModules.push(mod.id);
-      appState.xp += 100;
-      saveProgress(appState);
-      updateHud();
-      renderTracks();
-      showToast(`🎉 Module Completed! +100 XP awarded.`);
-      logEvent('telemetry_logs', 'module_completed', { moduleId: mod.id, trackId });
-      btnComplete.textContent = 'Completed ✅';
-      btnComplete.disabled = true;
-      btnComplete.style.opacity = '0.6';
-    });
-  }
-
-  logEvent('visitor_logs', 'module_opened', { moduleId: mod.id, trackId });
-}
-
-// Close Modal
-function setupModalClose() {
-  const modal = document.getElementById('lessonModal');
-  const btnClose = document.getElementById('btnCloseModal');
-  if (btnClose && modal) {
-    btnClose.addEventListener('click', () => modal.classList.remove('active'));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('active');
-    });
-  }
-}
-
-// Render Cheatsheets
-function renderCheatsheets() {
-  const container = document.getElementById('cheatsheetGrid');
-  if (!container) return;
-
-  container.innerHTML = READY_PROMPT_CHEATSHEETS.map((item) => {
-    return `
-      <div class="cheat-card">
-        <div>
-          <span class="category-pill">${item.category}</span>
-          <h4>${item.title}</h4>
-          <pre id="pre_${item.id}">${item.prompt}</pre>
-        </div>
-        <button class="btn-secondary btn-copy-prompt" data-target="pre_${item.id}" style="width: 100%; justify-content: center; font-size: 0.85rem; padding: 0.65rem;">
-          📋 Copy Prompt Formula
-        </button>
-      </div>
-    `;
-  }).join('');
-
-  container.querySelectorAll('.btn-copy-prompt').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-target');
-      const el = document.getElementById(targetId);
-      if (el) {
-        navigator.clipboard.writeText(el.textContent.trim()).then(() => {
-          showToast('📋 Prompt copied to clipboard!');
-          logEvent('telemetry_logs', 'prompt_copied', { promptId: targetId });
-        });
-      }
-    });
-  });
-}
-
-// Setup Interactive Prompt Lab
-function setupPromptLab() {
-  const btnEvaluate = document.getElementById('btnEvaluate');
-  const btnSample = document.getElementById('btnSamplePrompt');
-  const input = document.getElementById('promptInput');
-  const scoreNum = document.getElementById('scoreNum');
-  const scoreTier = document.getElementById('scoreTier');
-  const scoreSummary = document.getElementById('scoreSummary');
-  const scoreCircle = document.getElementById('scoreCircle');
-  const fillClarity = document.getElementById('fillClarity');
-  const fillContext = document.getElementById('fillContext');
-  const fillConstraints = document.getElementById('fillConstraints');
-  const fillFormatting = document.getElementById('fillFormatting');
-  const metricClarity = document.getElementById('metricClarity');
-  const metricContext = document.getElementById('metricContext');
-  const metricConstraints = document.getElementById('metricConstraints');
-  const metricFormatting = document.getElementById('metricFormatting');
-  const critiqueBox = document.getElementById('critiqueBox');
-  const enhancedContent = document.getElementById('enhancedContent');
-  const btnCopyEnhanced = document.getElementById('btnCopyEnhanced');
-
-  if (btnSample && input) {
-    btnSample.addEventListener('click', () => {
-      input.value = `Act as a Senior AI Solutions Architect.
-Context: We are architecting an autonomous multi-agent coding agent using the Model Context Protocol (MCP).
-Explicit Constraints:
-- Detail the exact security boundaries between LLM inference and filesystem tools.
-- Never allow unapproved write operations on company production databases.
-- Limit response to a structured markdown blueprint with actionable code blocks.
-Output Format: Markdown with executive overview, sequence diagram description, and checklist.`;
-      showToast('Loaded sample architectural prompt!');
-    });
-  }
-
-  if (btnEvaluate && input) {
-    btnEvaluate.addEventListener('click', () => {
-      const val = input.value.trim();
-      if (!val) {
-        showToast('Please type a prompt first!');
-        return;
-      }
-
-      const res = evaluatePrompt(val);
-
-      // Animate Score
-      if (scoreNum) scoreNum.textContent = res.score;
-      if (scoreTier) scoreTier.textContent = res.tier;
-      if (scoreSummary) scoreSummary.textContent = `Overall Rating: ${res.score}/100`;
-
-      // Update Bar Fills
-      if (fillClarity) fillClarity.style.width = `${(res.breakdown.clarity / 25) * 100}%`;
-      if (fillContext) fillContext.style.width = `${(res.breakdown.context / 25) * 100}%`;
-      if (fillConstraints) fillConstraints.style.width = `${(res.breakdown.constraints / 25) * 100}%`;
-      if (fillFormatting) fillFormatting.style.width = `${(res.breakdown.formatting / 25) * 100}%`;
-
-      if (metricClarity) metricClarity.textContent = `${res.breakdown.clarity}/25`;
-      if (metricContext) metricContext.textContent = `${res.breakdown.context}/25`;
-      if (metricConstraints) metricConstraints.textContent = `${res.breakdown.constraints}/25`;
-      if (metricFormatting) metricFormatting.textContent = `${res.breakdown.formatting}/25`;
-
-      // Critique
-      if (critiqueBox) {
-        critiqueBox.innerHTML = res.critique.map((c) => `<div style="margin-bottom: 0.35rem;">💡 ${c}</div>`).join('');
-      }
-
-      // Enhanced Blueprint
-      if (enhancedContent) {
-        enhancedContent.textContent = res.enhancedVersion;
-      }
-
-      // Award XP for evaluation
-      appState.xp += 25;
-      appState.evaluatedPromptsCount = (appState.evaluatedPromptsCount || 0) + 1;
-      saveProgress(appState);
-      updateHud();
-
-      showToast(`Prompt Evaluated! Score: ${res.score}/100 (+25 XP)`);
-      logEvent('telemetry_logs', 'prompt_evaluated', { score: res.score, tier: res.tier });
-    });
-  }
-
-  if (btnCopyEnhanced && enhancedContent) {
-    btnCopyEnhanced.addEventListener('click', () => {
-      navigator.clipboard.writeText(enhancedContent.textContent).then(() => {
-        showToast('📋 Auto-Enhanced prompt copied!');
-      });
-    });
-  }
-}
-
-// Render Knowledge Check Exam
-function renderQuiz() {
-  const container = document.getElementById('quizQuestionsContainer');
-  if (!container) return;
-
-  container.innerHTML = QUIZ_QUESTIONS.map((q, idx) => {
-    const opts = q.options
-      .map(
-        (opt, optIdx) => `
-        <label class="quiz-opt-label">
-          <input type="radio" name="q_${q.id}" value="${optIdx}">
-          <span>${opt}</span>
-        </label>
-      `
-      )
-      .join('');
-
-    return `
-      <div class="quiz-card">
-        <div class="quiz-q-num">Question ${idx + 1} of ${QUIZ_QUESTIONS.length}</div>
-        <div class="quiz-q-text">${q.question}</div>
-        <div class="quiz-options">
-          ${opts}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  const btnSubmit = document.getElementById('btnSubmitQuiz');
-  if (btnSubmit) {
-    btnSubmit.addEventListener('click', () => {
-      const nameInput = document.getElementById('learnerName');
-      const learnerName = nameInput ? nameInput.value.trim() : 'AI Student';
-
-      const userAnswers = {};
-      QUIZ_QUESTIONS.forEach((q) => {
-        const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
-        if (checked) {
-          userAnswers[q.id] = parseInt(checked.value, 10);
-        }
-      });
-
-      const answeredCount = Object.keys(userAnswers).length;
-      if (answeredCount < QUIZ_QUESTIONS.length) {
-        showToast(`Please answer all questions (${answeredCount}/${QUIZ_QUESTIONS.length} completed).`);
-        return;
-      }
-
-      const outcome = gradeQuiz(userAnswers, learnerName);
-
-      if (outcome.passed) {
-        appState.quizPassed = true;
-        appState.quizBestScore = Math.max(appState.quizBestScore || 0, outcome.percentage);
-        appState.xp += 500;
-        appState.certificate = outcome.certificate;
-        saveProgress(appState);
-        updateHud();
-
-        showToast(`🎓 Exam Passed! Score: ${outcome.percentage}%. Certificate generated!`);
-        renderCertificate(outcome.certificate);
-        logEvent('telemetry_logs', 'exam_passed', { score: outcome.percentage, learnerName });
-      } else {
-        showToast(`Score: ${outcome.percentage}%. Minimum 70% required to pass. Please review and try again.`);
-        logEvent('telemetry_logs', 'exam_failed', { score: outcome.percentage });
-      }
-    });
-  }
-}
-
-// Render Certificate
-function renderCertificate(cert) {
-  const certContainer = document.getElementById('certContainer');
-  const quizForm = document.getElementById('quizForm');
-  if (!certContainer) return;
-
-  certContainer.style.display = 'block';
-  if (quizForm) quizForm.style.display = 'none';
-
-  certContainer.innerHTML = `
-    <div class="certificate-view">
-      <div class="cert-header">
-        <img src="/logo.svg" alt="11Hopem" style="width: 54px; height: 54px; margin-bottom: 0.75rem;">
-        <h3>Certificate of Achievement</h3>
-        <p style="color: #ada7c8; font-size: 0.95rem;">11Prompts • Professional Credential</p>
-      </div>
-
-      <p style="margin-top: 1.5rem; color: #d4d1e4; font-size: 1rem;">This certifies that</p>
-      <div class="cert-recipient">${cert.recipientName}</div>
-      <p style="color: #d4d1e4; max-width: 540px; margin: 0 auto; font-size: 1.05rem;">
-        has successfully completed the comprehensive curriculum and demonstrated mastery in <strong>${cert.courseTitle}</strong> with a passing score of <strong>${cert.scorePercentage}%</strong>.
-      </p>
-
-      <div class="cert-meta">
-        <div>Certificate ID: <strong>${cert.id}</strong></div>
-        <div>Date of Issue: <strong>${new Date(cert.issuedAt).toLocaleDateString()}</strong></div>
-        <div style="margin-top: 0.5rem;">Verified by: <a href="https://11hopem.com" target="_blank" style="color: #b8b2d0; font-weight: 700;">11Hopem</a></div>
-      </div>
-
-      <div style="margin-top: 2rem; display: flex; justify-content: center; gap: 1rem;">
-        <button id="btnPrintCert" class="btn-primary">🖨️ Print / Save as PDF</button>
-        <button id="btnRetakeQuiz" class="btn-secondary">Retake Exam</button>
-      </div>
-    </div>
-  `;
-
-  document.getElementById('btnPrintCert')?.addEventListener('click', () => {
-    window.print();
-  });
-
-  document.getElementById('btnRetakeQuiz')?.addEventListener('click', () => {
-    certContainer.style.display = 'none';
-    if (quizForm) quizForm.style.display = 'block';
-  });
-}
-
-// Initialize
-document.addEventListener('DOMContentLoaded', () => {
-  updateHud();
-  renderTracks();
-  setupModalClose();
-  renderCheatsheets();
-  setupPromptLab();
-  renderQuiz();
-
-  // If user already passed, show certificate directly
-  if (appState.quizPassed && appState.certificate) {
-    renderCertificate(appState.certificate);
-  }
-
-  logEvent('visitor_logs', 'app_loaded', { path: window.location.pathname });
+// Templates
+find('templates').addEventListener('click', ({ target }) => {
+  const text = target.closest('details')?.querySelector('pre').textContent;
+  if (target.matches('[data-copy]')) copy(text, 'Template copied.');
+  if (!target.matches('[data-open]')) return;
+  prompt.value = text;
+  drawParts();
+  find('checker').scrollIntoView();
+  prompt.focus({ preventScroll: true });
 });
+
+// Progress: only the lessons marked as read and the best quiz result are kept
+const KEY = '11ai_academy_progress_v1';
+const lessons = [...document.querySelectorAll('.lesson')];
+const load = () => {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { saved = null; }
+  const read = Array.isArray(saved?.completedModules) ? saved.completedModules : [];
+  return { completedModules: lessons.map(({ id }) => id).filter((id) => read.includes(id)), quizBestScore: Number(saved?.quizBestScore) || 0 };
+};
+const progress = load();
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch { say('Your browser does not keep data, so this is forgotten when you close the page.'); }
+  drawProgress();
+}
+function drawProgress() {
+  const read = progress.completedModules;
+  for (const lesson of lessons) {
+    const done = read.includes(lesson.id);
+    lesson.classList.toggle('read', done);
+    const button = lesson.querySelector('[data-read]');
+    button.setAttribute('aria-pressed', String(done));
+    button.textContent = done ? 'Read' : 'Mark as read';
+  }
+  find('readCount').textContent = `${read.length} of ${lessons.length} lessons read`;
+  find('readBar').style.width = `${read.length / lessons.length * 100}%`;
+  find('best').textContent = progress.quizBestScore ? `Your best so far: ${Math.round(progress.quizBestScore / 100 * QUESTIONS.length)} of ${QUESTIONS.length}.` : '';
+  find('forget').hidden = !read.length && !progress.quizBestScore;
+}
+find('lessons').addEventListener('click', ({ target }) => {
+  if (!target.matches('[data-read]')) return;
+  const { id } = target.closest('.lesson');
+  progress.completedModules = progress.completedModules.includes(id) ? progress.completedModules.filter((other) => other !== id) : [...progress.completedModules, id];
+  save();
+});
+find('forget').addEventListener('click', () => {
+  progress.completedModules = [];
+  progress.quizBestScore = 0;
+  try { localStorage.removeItem(KEY); } catch { /* nothing was kept */ }
+  drawProgress();
+  say('Your progress is deleted from this browser.');
+});
+const openNamed = () => { const lesson = lessons.find(({ id }) => `#${id}` === location.hash); if (lesson) lesson.open = true; };
+addEventListener('hashchange', openNamed);
+openNamed();
+
+// Quiz: one question at a time, the reason right after the answer
+const quiz = find('quizForm');
+let at = 0;
+let right = 0;
+let wrong = [];
+const titleOf = (id) => find(id).querySelector('summary').textContent.trim();
+function ask() {
+  const { ask: question, options } = QUESTIONS[at];
+  quiz.dataset.step = 'answer';
+  quiz.innerHTML = `<p class="hint">Question ${at + 1} of ${QUESTIONS.length}</p><fieldset><legend>${esc(question)}</legend>${options.map((option, index) => `<label class="check"><input type="radio" name="answer" value="${index}" required><span>${esc(option)}</span></label>`).join('')}</fieldset><div id="reason" role="status"></div><button class="btn">Check</button>`;
+}
+function answer() {
+  const { answer: correct, options, why, lesson } = QUESTIONS[at];
+  const good = Number(new FormData(quiz).get('answer')) === correct;
+  if (good) right += 1; else wrong.push(lesson);
+  for (const input of quiz.querySelectorAll('input')) input.disabled = true;
+  quiz.querySelectorAll('.check')[correct].classList.add('correct');
+  find('reason').innerHTML = `<p class="${good ? 'notice' : 'problem'}"><strong>${good ? 'Right.' : `Not quite. The answer is: ${esc(options[correct])}.`}</strong> ${esc(why)}</p>`;
+  quiz.querySelector('.btn').textContent = at + 1 < QUESTIONS.length ? 'Next question' : 'See the result';
+  quiz.dataset.step = 'next';
+}
+function result() {
+  progress.quizBestScore = Math.max(progress.quizBestScore, Math.round(right / QUESTIONS.length * 100));
+  save();
+  quiz.dataset.step = 'again';
+  quiz.innerHTML = `<h3 tabindex="-1">${right} of ${QUESTIONS.length} right</h3>${wrong.length ? `<div><p>Worth another look:</p><ul class="bars">${wrong.map((id) => `<li><a href="#${id}">${esc(titleOf(id))}</a></li>`).join('')}</ul></div>` : '<p>Nothing left to repeat.</p>'}<label class="field">Your name for the picture<input id="cardName" maxlength="60" autocomplete="name"><small>Used only to draw the picture. It is not kept.</small></label><div class="actions"><button class="btn second" id="card" type="button">Save as a picture</button><button class="btn">Start again</button></div>`;
+  quiz.querySelector('h3').focus();
+}
+quiz.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (quiz.dataset.step === 'answer') return answer();
+  at += 1;
+  if (at === QUESTIONS.length) return result();
+  if (at > QUESTIONS.length) { at = 0; right = 0; wrong = []; }
+  ask();
+  quiz.querySelector('input').focus();
+});
+quiz.addEventListener('click', ({ target }) => { if (target.id === 'card') drawCard(find('cardName').value.trim()); });
+
+async function drawCard(name) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1200, height: 630 });
+  const pen = canvas.getContext('2d');
+  const logo = Object.assign(new Image(), { src: '/logo.svg' });
+  await Promise.all([logo.decode(), document.fonts.load('700 72px Archivo'), document.fonts.load('400 34px Archivo')]);
+  pen.fillStyle = '#120b26';
+  pen.fillRect(0, 0, 1200, 630);
+  for (const [x, y, size, colour] of [[930, 120, 900, '#35249a'], [1200, 690, 760, '#7a3fb0']]) {
+    const glow = pen.createRadialGradient(x, y, 0, x, y, size);
+    glow.addColorStop(0, colour);
+    glow.addColorStop(1, `${colour}00`);
+    pen.fillStyle = glow;
+    pen.fillRect(0, 0, 1200, 630);
+  }
+  pen.drawImage(logo, 72, 64, 96, 96);
+  pen.fillStyle = '#fff';
+  for (let size = 76; size > 30; size -= 2) { pen.font = `700 ${size}px Archivo`; if (pen.measureText(name || '11Prompts').width < 1040) break; }
+  pen.fillText(name || '11Prompts', 80, 330);
+  pen.font = '400 38px Archivo';
+  pen.fillText(`${right} of ${QUESTIONS.length} questions right`, 80, 396);
+  pen.fillStyle = '#e4e1ee';
+  pen.font = '400 26px Archivo';
+  pen.fillText(`11Prompts quiz, ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. A personal record, not an accredited certificate.`, 80, 550);
+  canvas.toBlob((blob) => {
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: '11prompts-quiz.png' });
+    link.click();
+    URL.revokeObjectURL(link.href);
+    say('Picture saved to your downloads.');
+  });
+}
+
+drawParts();
+drawProgress();
+ask();
